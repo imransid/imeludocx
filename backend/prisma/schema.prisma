@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id         String   @id @default(uuid())
+  name       String
+  path       String   // absolute path to project root
+  configJson Json?    // optional doc-agent style config
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  docPages        DocPage[]
+  memories        Memory[]
+  improvementLogs ImprovementLog[]
+
+  @@map("project")
+}
+
+model DocPage {
+  id          String   @id @default(uuid())
+  projectId   String
+  docPath     String   // e.g. "api/auth/auth.service"
+  sourceFile  String   // e.g. "src/auth/auth.service.ts"
+  category    String   @default("backend") // release | backend | frontend
+  contentHash String   // hash of source when doc was generated
+  content     String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, docPath])
+  @@index([projectId])
+  @@index([projectId, category])
+  @@map("doc_page")
+}
+
+model Memory {
+  id        String   @id @default(uuid())
+  projectId String?
+  key       String
+  value     String   @db.Text
+  type      String   // preference | feedback | rule
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([projectId, key])
+  @@map("memory")
+}
+
+model ImprovementLog {
+  id        String   @id @default(uuid())
+  projectId String?
+  action    String   // doc_generated | prompt_updated | feedback_applied
+  details   Json?    // extra context
+  createdAt DateTime @default(now())
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([createdAt])
+  @@map("improvement_log")
+}

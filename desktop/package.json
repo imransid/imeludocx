@@ -1,0 +1,15 @@
+{
+  "name": "imeludocx-desktop",
+  "version": "1.0.0",
+  "description": "imeluDocx – project selection and doc generation",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "echo 'No build step'; exit 0"
+  },
+  "dependencies": {
+    "electron": "^33.0.0"
+  },
+  "devDependencies": {},
+  "private": true
+}
